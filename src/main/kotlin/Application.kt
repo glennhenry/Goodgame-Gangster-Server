@@ -20,6 +20,8 @@ import encore.venue.Venue
 import encore.websocket.handler.WsCommandHandler
 import game.GameIdentity
 import game.Globals
+import game.definition.MafiaEnXmlLoader
+import game.definition.MafiaEnXmlSource
 import game.routes.ApiRoutes
 import game.routes.fileRoutes
 import io.ktor.server.application.*
@@ -160,7 +162,7 @@ fun commandHandlers(serverContext: ServerContext) {
 
 fun gameReference() {
     GameReference.initialize {
-        // add()
+        add(MafiaEnXmlSource(), MafiaEnXmlLoader())
     }
 }
 
@@ -196,4 +198,27 @@ fun GameStageInitContext.handlers(serverContext: ServerContext) {
     // register handlers
 
     // handler()
+    /*
+     serverContext.formatRegistry.register(XtFormat())
+        serverContext.formatRegistry.register(SfFormat())
+
+        socketDispatcher.register(SfVersionCheckHandler())
+        socketDispatcher.register(SfLoginHandler())
+        socketDispatcher.register(SfAutoJoinHandler())
+        socketDispatcher.register(SfRoundTripHandler())
+
+        socketDispatcher.register(XtPinHandler())
+        socketDispatcher.register(XtVersionCheckHandler())
+        socketDispatcher.register(XtCreateAvatarHandler())
+        socketDispatcher.register(XtLoginRegisterHandler(serverContext))
+        socketDispatcher.register(XtLoginHandler(serverContext))
+        socketDispatcher.register(XtViewMissionsHandler(serverContext))
+        socketDispatcher.register(XtGamePingHandler(serverContext))
+        socketDispatcher.register(XtPlayerProfileHandler(serverContext))
+        socketDispatcher.register(XtPlayerInfoHandler(serverContext))
+        socketDispatcher.register(XtStartMissionHandler(serverContext))
+        socketDispatcher.register(XtQuitMissionHandler(serverContext))
+        socketDispatcher.register(XtMafiaUserDataHandler(serverContext))
+        socketDispatcher.register(XtAllPlayerDataHandler(serverContext))
+     */
 }

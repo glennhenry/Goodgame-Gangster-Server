@@ -14,16 +14,23 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class MafiaEnXmlSource : GameDataSource {
     override val path: String = "assets/gangster-data/games-languages/4/en.ggs"
+    private val file = File(path)
+
+    init {
+        if (!file.exists()) {
+            throw IllegalArgumentException("File doesn't exist: $path")
+        }
+    }
 
     override fun readText(): String {
         return "use readBytes :)"
     }
 
     override fun readBytes(): ByteArray {
-        val file = ZipFile(File(path))
-        val entry = file.getEntry("Mafia_en.xml") ?: error("Mafia_en.xml not found in $path")
+        val zip = ZipFile(file)
+        val entry = zip.getEntry("Mafia_en.xml") ?: error("Mafia_en.xml not found in $path")
 
-        GZIPInputStream(file.getInputStream(entry)).use {
+        GZIPInputStream(zip.getInputStream(entry)).use {
             return it.readAllBytes()
         }
     }
