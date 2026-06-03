@@ -43,7 +43,7 @@ class SfFanchantGuide : FanchantGuide<String> {
         }
 
         return SfFanchant(
-            type = type,
+            type = action,
             action = action,
             reqId = reqId,
             body = inner
