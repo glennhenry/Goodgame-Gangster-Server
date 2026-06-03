@@ -16,7 +16,7 @@ class ApiRoutes : RouteHandler {
     override fun Route.install() {
         post("/ftracking") {
             handle(call, NoAuthGuard) {
-                val body = call.receiveText()
+                val body = call.receiveText().decodeURLPart()
                 Fancam.debug("api_log") { "Received f tracking: $body" }
                 call.respond(HttpStatusCode.OK)
             }
@@ -24,7 +24,7 @@ class ApiRoutes : RouteHandler {
 
         post("/tracking") {
             handle(call, NoAuthGuard) {
-                val body = call.receiveText()
+                val body = call.receiveText().decodeURLPart()
                 Fancam.debug("api_log") { "Received tracking: $body" }
                 call.respond(HttpStatusCode.OK)
             }
@@ -46,3 +46,4 @@ class ApiRoutes : RouteHandler {
         }
     }
 }
+
