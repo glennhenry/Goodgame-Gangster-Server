@@ -1,4 +1,4 @@
-package game.socket.messaging.xt
+package game.socket.messaging.extension
 
 object XtConstants {
     const val ZONE = "MafiaEx" // follows (assets/gangster-data/games-netconf/4/1.xml)

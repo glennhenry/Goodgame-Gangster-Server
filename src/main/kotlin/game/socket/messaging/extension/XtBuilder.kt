@@ -1,4 +1,4 @@
-package game.socket.messaging.xt
+package game.socket.messaging.extension
 
 /**
  * Always have trailing `\u0000` (null byte)

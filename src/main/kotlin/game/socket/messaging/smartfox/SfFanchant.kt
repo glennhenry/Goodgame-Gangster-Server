@@ -1,4 +1,4 @@
-package game.socket.messaging.sf
+package game.socket.messaging.smartfox
 
 import encore.network.fanchant.Fanchant
 

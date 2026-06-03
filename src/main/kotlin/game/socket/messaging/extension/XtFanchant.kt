@@ -1,4 +1,4 @@
-package game.socket.messaging.xt
+package game.socket.messaging.extension
 
 import encore.network.fanchant.Fanchant
 

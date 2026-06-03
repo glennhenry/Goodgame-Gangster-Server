@@ -24,8 +24,8 @@ import game.definition.MafiaEnXmlLoader
 import game.definition.MafiaEnXmlSource
 import game.routes.ApiRoutes
 import game.routes.fileRoutes
-import game.socket.messaging.sf.SfFanchantGuide
-import game.socket.messaging.xt.XtFanchantGuide
+import game.socket.messaging.smartfox.SfFanchantGuide
+import game.socket.messaging.extension.XtFanchantGuide
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
