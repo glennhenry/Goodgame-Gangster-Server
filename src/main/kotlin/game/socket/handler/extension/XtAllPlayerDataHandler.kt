@@ -1,7 +1,6 @@
 package game.socket.handler.extension
 
 import encore.context.ServerContext
-import encore.context.requirePlayerContext
 import encore.datastore.collection.PlayerAccount
 import encore.datastore.collection.PlayerObjects
 import encore.fancam.Fancam
@@ -13,7 +12,6 @@ import game.domain.model.components.GoldConstantsData
 import game.domain.model.components.toAucResponse
 import game.domain.model.components.toPayload
 import game.domain.model.constants.toCity
-import game.domain.model.protobuf.common.PBPlayerStatusConstants
 import game.domain.model.protobuf.equipment.PBEquipmentViewFoodResponse
 import game.domain.model.protobuf.equipment.PBEquipmentViewGearResponse
 import game.domain.model.protobuf.misc.PBMiscNewAchievementsResponse
@@ -33,7 +31,7 @@ import game.socket.messaging.extension.XtBuilder.makeXt
 import game.socket.messaging.extension.XtConstants
 import game.socket.messaging.extension.XtFanchant
 import game.socket.messaging.extension.XtMode
-import io.ktor.util.date.getTimeMillis
+import io.ktor.util.date.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlin.io.encoding.Base64
 import kotlin.math.max
@@ -167,26 +165,22 @@ class XtAllPlayerDataHandler(private val serverContext: ServerContext) : Fanchan
     }
 
     private suspend fun loadPlayerInfo() {
-        val subunits = serverContext.requirePlayerContext(handlerContext.connection.playerId).subunits
-
         val oioRes = makeXt(
             command = XtConstants.COMMAND_PLAYER_INFO,
             reqId = reqId,
             statusCode = 0,
             mode = XtMode.Nothing,
-            subunits.misc.getPlayerInfo().toPayload()
+            playerObjects.playerInfo.toPayload()
         )
         handlerContext.connection.write(oioRes.toByteArray())
     }
 
     private suspend fun loadPlayerProfile() {
-        val services = serverContext.requirePlayerContext(handlerContext.connection.playerId).subunits
-
         val pbResponse = PBMiscPlayerProfileResponse(
             result = 1,
             playerId = handlerContext.connection.playerId.toLong(),
-            playerName = services.misc.getProfile().name,
-            profile = services.misc.getProfile(),
+            playerName = playerObjects.profile.name,
+            profile = playerObjects.profile,
         )
         val xtRes = XtBuilder.makeXt(
             command = XtConstants.COMMAND_PLAYER_PROFILE,
@@ -215,15 +209,8 @@ class XtAllPlayerDataHandler(private val serverContext: ServerContext) : Fanchan
     }
 
     private suspend fun loadMafiaUserData() {
-        val services = serverContext.requirePlayerContext(handlerContext.connection.playerId).subunits
-
         Fancam.debug { "Got OUD: ${handlerContext.fanchant.stringParts.joinToString()}" }
-
-        // if request don't appear, then it's player itself
-        val reqPlayerId =
-            handlerContext.fanchant.stringParts.firstOrNull()?.toLong() ?: handlerContext.connection.playerId.toLong()
-
-        val mafiaUserData = services.misc.getOtherMafiaUserData(reqPlayerId)
+        val mafiaUserData = playerObjects.mafiaUserData
 
         val oudXtResponse = XtBuilder.makeXt(
             command = XtConstants.COMMAND_MAFIA_USER_DATA,
@@ -408,16 +395,13 @@ class XtAllPlayerDataHandler(private val serverContext: ServerContext) : Fanchan
     }
 
     private suspend fun loadViewMissions() {
-        // request is empty
-        val mission = serverContext.requirePlayerContext(handlerContext.connection.playerId).subunits.mission
-
         // NOTE: tutorial mission and opponent is fixed in the client-side, so it can be unexpected
         val xtRes = XtBuilder.makeXt(
             command = XtConstants.COMMAND_VIEW_MISSIONS,
             reqId = handlerContext.fanchant.reqId,
             statusCode = null,
             mode = XtMode.Protobuf,
-            Base64.encode(Protobuf.encode(mission.getMissionResponse()))
+            Base64.encode(Protobuf.encode(playerObjects.missions))
         )
 
         handlerContext.connection.write(xtRes.toByteArray())
@@ -438,22 +422,15 @@ class XtAllPlayerDataHandler(private val serverContext: ServerContext) : Fanchan
     }
 
     private suspend fun loadGamePing() {
-        val services = serverContext.requirePlayerContext(handlerContext.connection.playerId).subunits
-        val profile = services.misc.getProfile()
-
-        // update timer data on each ping
-        // TO-DO update other timer than mission
-        if (services.ping.getPlayerStatus() == PBPlayerStatusConstants.MISSION) {
-            services.ping.tickMissionProgress()
-        }
+        val profile = playerObjects.profile
 
         val response = PngResponse(
-            playerStatus = services.ping.getPlayerStatus() - 1,
+            playerStatus = playerObjects.playerStatus - 1,
             city = profile.cityId.toCity(),
-            progressData = services.ping.getMissionProgress(),
+            progressData = playerObjects.missionProgress,
             messageDataAmount = 0, // TO-DO only send the amount of new messages
-            policeData = services.ping.getPoliceData(),
-            duelCooldown = max(0, (getTimeMillis() - services.ping.getNextDuelTime()).toInt() / 1000),
+            policeData = playerObjects.policeData,
+            duelCooldown = max(0, (getTimeMillis() - playerObjects.nextDuel).toInt() / 1000),
             clanStatus = null
         )
         val pngXtResponse = XtBuilder.makeXt(
