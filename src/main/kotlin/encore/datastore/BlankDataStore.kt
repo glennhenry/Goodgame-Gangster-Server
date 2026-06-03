@@ -17,6 +17,7 @@ class BlankDataStore : DataStore {
     override suspend fun getPlayerServerObjects(playerId: PlayerId): PlayerServerObjects = TODO("NO OPERATION")
     override suspend fun getServerObjects(): ServerObjects = TODO("NO OPERATION")
     override suspend fun create(account: PlayerAccount, playerObjects: PlayerObjects, playerServerObjects: PlayerServerObjects): Result<Unit> = TODO("NO OPERATION")
+    override suspend fun getNextUserId(): Long = TODO("NO OPERATION")
     override suspend fun delete(playerId: PlayerId): Result<Unit> = TODO("NO OPERATION")
     override suspend fun shutdown() = TODO("NO OPERATION")
 }

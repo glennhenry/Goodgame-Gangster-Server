@@ -30,6 +30,31 @@ class RealContextFactory(
             "Account not exist on context creation for $playerId"
         }
 
+        /**
+         *   val playerObjectsCollection = db.getCollection<PlayerObjects>("player_data")
+         *
+         *         val misc = MiscService(MiscRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
+         *         val mission = MissionService(MissionRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
+         *         val ping = PingService(PingRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
+         *         val fight = FightService().also { it.init(playerId) }
+         *
+         *         // calculate timer, such as updating if mission has finished while player is logged off
+         *         if (ping.getPlayerStatus() == PBPlayerStatusConstants.MISSION) {
+         *             if (ping.didMissionFinish(lastLogin)) {
+         *                 ping.signalMissionComplete()
+         *             } else {
+         *                 ping.updateMissionProgressFromOffline(lastLogin)
+         *             }
+         *         }
+         *
+         *         return Subunit<PlayerScope>s(
+         *             misc = misc,
+         *             mission = mission,
+         *             ping = ping,
+         *             fight = fight
+         *         )
+         */
+
         val subunits = PlayerSubunits(example = "REPLACE")
         subunits.all().forEach { it.debut(PlayerScope(playerId)) }
 

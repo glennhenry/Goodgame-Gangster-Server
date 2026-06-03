@@ -1,7 +1,10 @@
 package encore.datastore
 
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.FindOneAndUpdateOptions
 import com.mongodb.client.model.Indexes
+import com.mongodb.client.model.ReturnDocument
+import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.coroutine.MongoDatabase
 import encore.datastore.collection.PlayerAccount
 import encore.datastore.collection.PlayerId
@@ -14,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.serialization.Serializable
 import kotlin.time.measureTime
 
 /**
@@ -39,6 +43,7 @@ class MongoDataStore(db: MongoDatabase, collectionName: MongoCollectionName) : D
     private val playerObjects = db.getCollection<PlayerObjects>(collectionName.playerObjects)
     private val playerServerObjects = db.getCollection<PlayerServerObjects>(collectionName.playerServerObjects)
     private val serverObjects = db.getCollection<ServerObjects>(collectionName.serverObjects)
+    private val counter = db.getCollection<PlayerCounter>("playercounter")
 
     private val initJob = CoroutineScope(Dispatchers.IO).async { setupCollections() }
 
@@ -127,6 +132,26 @@ class MongoDataStore(db: MongoDatabase, collectionName: MongoCollectionName) : D
         }
     }
 
+    override suspend fun getNextUserId(): Long {
+        return runMongoCatching {
+            val existing = counter.find(Filters.eq("_id", "playerCounter")).firstOrNull()
+
+            val doc = if (existing == null) {
+                // No counter yet -> insert starting value
+                counter.insertOne(PlayerCounter(_id = "playerCounter", seq = 100))
+                PlayerCounter(_id = "playerCounter", seq = 100)
+            } else {
+                // Already exists -> increment
+                counter.findOneAndUpdate(
+                    Filters.eq("_id", "playerCounter"),
+                    Updates.inc("seq", 1),
+                    FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER)
+                )!!
+            }
+            doc.seq
+        }.getOrThrow()
+    }
+
     override suspend fun delete(playerId: PlayerId): Result<Unit> {
         return try {
             val accountAck = accounts.deleteOne(Filters.eq(FieldPlayerId, playerId)).wasAcknowledged()
@@ -147,3 +172,12 @@ class MongoDataStore(db: MongoDatabase, collectionName: MongoCollectionName) : D
 
     override suspend fun shutdown() = Unit
 }
+
+/**
+ * Store the count of registered player, to generate `playerId`.
+ */
+@Serializable
+data class PlayerCounter(
+    val _id: String = "playercounter",
+    val seq: Long = 100L
+)

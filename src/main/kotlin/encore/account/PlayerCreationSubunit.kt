@@ -9,9 +9,9 @@ import encore.fancam.Tags
 import encore.subunit.Subunit
 import encore.subunit.scope.ServerScope
 import encore.time.TimeCenter
-import encore.utils.identifier.Ids
 import encore.utils.hash
 import game.Globals
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 
 /**
  * Server-scoped subunit responsible for player creation.
@@ -38,9 +38,10 @@ class PlayerCreationSubunit(private val dataStore: DataStore) : Subunit<ServerSc
      */
     suspend fun createPlayer(
         username: String, password: String,
-        email: String = "$username@email.com"
+        email: String = "$username@email.com",
+        avatar: PBCreateAvatarRequest
     ): PlayerId {
-        val playerId = Ids.uuid()
+        val playerId = dataStore.getNextUserId().toString()
 
         val account = PlayerAccount(
             playerId = playerId,
@@ -49,7 +50,7 @@ class PlayerCreationSubunit(private val dataStore: DataStore) : Subunit<ServerSc
             hashedPassword = hash(password),
             profile = defaultProfile(playerId),
         )
-        val pObj = PlayerObjects.newGame(playerId)
+        val pObj = PlayerObjects.newGame(playerId.toLong(), username, email, avatar)
         val psObj = PlayerServerObjects.newGame(playerId)
 
         val result = dataStore.create(account, pObj, psObj)
@@ -72,18 +73,18 @@ class PlayerCreationSubunit(private val dataStore: DataStore) : Subunit<ServerSc
      */
     suspend fun createAdmin(adminData: Globals, alwaysRecreate: Boolean = false) {
         if (alwaysRecreate) {
-            dataStore.delete(adminData.ADMIN_PLAYER_ID)
-        } else if (dataStore.playerExists(adminData.ADMIN_PLAYER_ID)) {
+            dataStore.delete(adminData.ADMIN_PLAYER_ID.toString())
+        } else if (dataStore.playerExists(adminData.ADMIN_PLAYER_ID.toString())) {
             Fancam.info(Tags.Creation) { "Ignoring admin account creation (already exists)" }
             return
         }
 
         val account = PlayerAccount(
-            playerId = Globals.ADMIN_PLAYER_ID,
+            playerId = Globals.ADMIN_PLAYER_ID.toString(),
             username = Globals.ADMIN_USERNAME,
             email = Globals.ADMIN_EMAIL,
             hashedPassword = Globals.ADMIN_HASHED_PASSWORD,
-            profile = defaultProfile(Globals.ADMIN_PLAYER_ID),
+            profile = defaultProfile(Globals.ADMIN_PLAYER_ID.toString()),
         )
         val pObj = PlayerObjects.admin()
         val psObj = PlayerServerObjects.admin()

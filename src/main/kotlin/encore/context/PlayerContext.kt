@@ -5,6 +5,13 @@ import encore.datastore.collection.PlayerId
 import encore.network.transport.Connection
 import encore.subunit.Subunit
 import encore.subunit.scope.PlayerScope
+import game.domain.fight.FightSubunit
+import game.domain.misc.BlankMiscRepository
+import game.domain.misc.MiscSubunit
+import game.domain.mission.BlankMissionRepository
+import game.domain.mission.MissionSubunit
+import game.domain.ping.BlankPingRepository
+import game.domain.ping.PingSubunit
 
 /**
  * Represents the **server-side context** of a connected player.
@@ -39,12 +46,28 @@ data class PlayerContext(
  *   An `InventorySubunit` may expose operations to query or update inventory.
  */
 data class PlayerSubunits(
-    val example: String = "REPLACE"
+    val misc: MiscSubunit,
+    val mission: MissionSubunit,
+    val ping: PingSubunit,
 ) {
     /**
      * Return all player subunit instances.
      */
-    fun all(): Set<Subunit<PlayerScope>> {
-        return setOf()
+    fun all(): Set<Subunit<*>> {
+        return setOf(misc, mission, ping)
+    }
+
+    companion object {
+        fun createForTest(
+            misc: MiscSubunit = MiscSubunit(BlankMiscRepository()),
+            mission: MissionSubunit = MissionSubunit(BlankMissionRepository()),
+            ping: PingSubunit = PingSubunit(BlankPingRepository()),
+        ): PlayerSubunits {
+            return PlayerSubunits(
+                misc = misc,
+                mission = mission,
+                ping = ping
+            )
+        }
     }
 }

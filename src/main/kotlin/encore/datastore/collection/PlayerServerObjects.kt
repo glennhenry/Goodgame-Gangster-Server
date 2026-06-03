@@ -27,7 +27,7 @@ data class PlayerServerObjects(
     companion object {
         fun admin(): PlayerServerObjects {
             return PlayerServerObjects(
-                playerId = Globals.ADMIN_PLAYER_ID,
+                playerId = Globals.ADMIN_PLAYER_ID.toString(),
                 metadata = PlayerMetadata()
             )
         }

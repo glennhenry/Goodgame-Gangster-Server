@@ -67,6 +67,11 @@ interface DataStore {
     ): Result<Unit>
 
     /**
+     * Get the next unique user id to create user.
+     */
+    suspend fun getNextUserId(): Long
+
+    /**
      * Deletes a player associated with the [playerId].
      */
     suspend fun delete(playerId: PlayerId): Result<Unit>

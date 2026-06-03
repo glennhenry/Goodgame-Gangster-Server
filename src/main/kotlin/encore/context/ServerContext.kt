@@ -18,6 +18,7 @@ import encore.subunit.scope.ServerScope
 import encore.time.source.SystemTimeSource
 import encore.time.source.TimeSource
 import encore.websocket.WebSocketManager
+import game.domain.fight.FightSubunit
 import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -75,7 +76,8 @@ data class ServerContext(
                     auth = AuthSubunit(account, creation, session),
                     creation = creation,
                     presence = PlayerPresenceSubunit(),
-                    session = session
+                    session = session,
+                    fight = FightSubunit()
                 )
             )
         }
@@ -120,11 +122,14 @@ data class ServerSubunits(
     val creation: PlayerCreationSubunit,
     val presence: PlayerPresenceSubunit,
     val session: SessionSubunit,
+
+    // game
+    val fight: FightSubunit
 ) {
     /**
      * Return all server subunit instances.
      */
     fun all(): Set<Subunit<ServerScope>> {
-        return setOf(account, auth, creation, presence, session)
+        return setOf(account, auth, creation, presence, session, fight)
     }
 }
