@@ -24,6 +24,23 @@ import game.definition.MafiaEnXmlLoader
 import game.definition.MafiaEnXmlSource
 import game.routes.ApiRoutes
 import game.routes.fileRoutes
+import game.socket.handler.extension.XtAllPlayerDataHandler
+import game.socket.handler.extension.XtCreateAvatarHandler
+import game.socket.handler.extension.XtGamePingHandler
+import game.socket.handler.extension.XtLoginHandler
+import game.socket.handler.extension.XtLoginRegisterHandler
+import game.socket.handler.extension.XtMafiaUserDataHandler
+import game.socket.handler.extension.XtPinHandler
+import game.socket.handler.extension.XtPlayerInfoHandler
+import game.socket.handler.extension.XtPlayerProfileHandler
+import game.socket.handler.extension.XtQuitMissionHandler
+import game.socket.handler.extension.XtStartMissionHandler
+import game.socket.handler.extension.XtVersionCheckHandler
+import game.socket.handler.extension.XtViewMissionsHandler
+import game.socket.handler.smartfox.SfAutoJoinHandler
+import game.socket.handler.smartfox.SfLoginHandler
+import game.socket.handler.smartfox.SfRoundTripHandler
+import game.socket.handler.smartfox.SfVersionCheckHandler
 import game.socket.messaging.smartfox.SfFanchantGuide
 import game.socket.messaging.extension.XtFanchantGuide
 import io.ktor.server.application.*
@@ -201,27 +218,23 @@ fun GameStageInitContext.handlers(serverContext: ServerContext) {
     // register handlers
 
     // handler()
-    /*
-     serverContext.formatRegistry.register(XtFormat())
-        serverContext.formatRegistry.register(SfFormat())
 
-        socketDispatcher.register(SfVersionCheckHandler())
-        socketDispatcher.register(SfLoginHandler())
-        socketDispatcher.register(SfAutoJoinHandler())
-        socketDispatcher.register(SfRoundTripHandler())
+    handler(SfVersionCheckHandler())
+    handler(SfLoginHandler())
+    handler(SfAutoJoinHandler())
+    handler(SfRoundTripHandler())
 
-        socketDispatcher.register(XtPinHandler())
-        socketDispatcher.register(XtVersionCheckHandler())
-        socketDispatcher.register(XtCreateAvatarHandler())
-        socketDispatcher.register(XtLoginRegisterHandler(serverContext))
-        socketDispatcher.register(XtLoginHandler(serverContext))
-        socketDispatcher.register(XtViewMissionsHandler(serverContext))
-        socketDispatcher.register(XtGamePingHandler(serverContext))
-        socketDispatcher.register(XtPlayerProfileHandler(serverContext))
-        socketDispatcher.register(XtPlayerInfoHandler(serverContext))
-        socketDispatcher.register(XtStartMissionHandler(serverContext))
-        socketDispatcher.register(XtQuitMissionHandler(serverContext))
-        socketDispatcher.register(XtMafiaUserDataHandler(serverContext))
-        socketDispatcher.register(XtAllPlayerDataHandler(serverContext))
-     */
+    handler(XtPinHandler())
+    handler(XtVersionCheckHandler())
+    handler(XtCreateAvatarHandler())
+    handler(XtLoginRegisterHandler(serverContext))
+    handler(XtLoginHandler(serverContext))
+    handler(XtViewMissionsHandler(serverContext))
+    handler(XtGamePingHandler(serverContext))
+    handler(XtPlayerProfileHandler(serverContext))
+    handler(XtPlayerInfoHandler(serverContext))
+    handler(XtStartMissionHandler(serverContext))
+    handler(XtQuitMissionHandler(serverContext))
+    handler(XtMafiaUserDataHandler(serverContext))
+    handler(XtAllPlayerDataHandler(serverContext))
 }
