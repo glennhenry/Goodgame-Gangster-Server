@@ -53,7 +53,7 @@ data class PlayerSubunits(
     /**
      * Return all player subunit instances.
      */
-    fun all(): Set<Subunit<*>> {
+    fun all(): Set<Subunit<PlayerScope>> {
         return setOf(misc, mission, ping)
     }
 

@@ -7,8 +7,16 @@ import encore.context.PlayerSubunits
 import encore.datastore.DataStore
 import encore.datastore.MongoCollectionName
 import encore.datastore.collection.PlayerId
+import encore.datastore.collection.PlayerObjects
 import encore.network.transport.Connection
 import encore.subunit.scope.PlayerScope
+import game.domain.misc.MiscSubunit
+import game.domain.misc.MongoMiscRepository
+import game.domain.mission.MissionSubunit
+import game.domain.mission.MongoMissionRepository
+import game.domain.model.protobuf.common.PBPlayerStatusConstants
+import game.domain.ping.MongoPingRepository
+import game.domain.ping.PingSubunit
 
 /**
  * Real implementation of [ContextFactory].
@@ -30,33 +38,25 @@ class RealContextFactory(
             "Account not exist on context creation for $playerId"
         }
 
-        /**
-         *   val playerObjectsCollection = db.getCollection<PlayerObjects>("player_data")
-         *
-         *         val misc = MiscService(MiscRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
-         *         val mission = MissionService(MissionRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
-         *         val ping = PingService(PingRepositoryMongo(playerObjectsCollection)).also { it.init(playerId) }
-         *         val fight = FightService().also { it.init(playerId) }
-         *
-         *         // calculate timer, such as updating if mission has finished while player is logged off
-         *         if (ping.getPlayerStatus() == PBPlayerStatusConstants.MISSION) {
-         *             if (ping.didMissionFinish(lastLogin)) {
-         *                 ping.signalMissionComplete()
-         *             } else {
-         *                 ping.updateMissionProgressFromOffline(lastLogin)
-         *             }
-         *         }
-         *
-         *         return Subunit<PlayerScope>s(
-         *             misc = misc,
-         *             mission = mission,
-         *             ping = ping,
-         *             fight = fight
-         *         )
-         */
+        val objectsCollection = mongoDatabase.getCollection<PlayerObjects>(collectionName.playerObjects)
 
-        val subunits = PlayerSubunits(example = "REPLACE")
+        val ping = PingSubunit(MongoPingRepository(objectsCollection))
+        val subunits = PlayerSubunits(
+            misc = MiscSubunit(MongoMiscRepository(objectsCollection)),
+            mission = MissionSubunit(MongoMissionRepository(objectsCollection)),
+            ping = ping
+        )
+
         subunits.all().forEach { it.debut(PlayerScope(playerId)) }
+
+        // calculate timer, such as updating if mission has finished while player is logged off
+        if (ping.getPlayerStatus() == PBPlayerStatusConstants.MISSION) {
+            if (ping.didMissionFinish(account.profile.lastActiveAt)) {
+                ping.signalMissionComplete()
+            } else {
+                ping.updateMissionProgressFromOffline(account.profile.lastActiveAt)
+            }
+        }
 
         return PlayerContext(
             playerId = playerId,
