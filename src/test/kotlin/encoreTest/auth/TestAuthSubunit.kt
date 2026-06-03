@@ -17,6 +17,7 @@ import encore.session.SessionSubunit
 import encore.time.source.SystemTimeSource
 import encore.utils.types.Outcome
 import encore.utils.types.okOrThrow
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 import initMongo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -98,7 +99,7 @@ class TestAuthSubunit {
         val pcs = PlayerCreationSubunit(db)
         val auth = AuthSubunit(accountSubunit, pcs, manager)
 
-        auth.register("helloworld", "kotlinktor")
+        auth.register("helloworld", "kotlinktor", PBCreateAvatarRequest.dummy())
         Assertions.assertFalse(auth.isUsernameAvailable("helloworld").okOrThrow())
         assertTrue(repo.usernameExists("helloworld").getOrThrow())
     }
@@ -136,7 +137,7 @@ class TestAuthSubunit {
         val pcs = PlayerCreationSubunit(db)
         val auth = AuthSubunit(accountSubunit, pcs, manager)
 
-        auth.register("helloworld", "kotlinktor")
+        auth.register("helloworld", "kotlinktor", PBCreateAvatarRequest.dummy())
         val session = auth.login("helloworld", "ktor")
         assertTrue((session as Outcome.Ok).value is LoginResult.InvalidCredentials)
     }
@@ -166,7 +167,7 @@ class TestAuthSubunit {
         val pcs = PlayerCreationSubunit(db)
         val auth = AuthSubunit(accountSubunit, pcs, manager)
 
-        auth.register("helloworld", "kotlinktor")
+        auth.register("helloworld", "kotlinktor", PBCreateAvatarRequest.dummy())
         val session = auth.login("helloworld", "ktor")
         // should error on first call to repository in getCredentials
         assertTrue(session is Outcome.Fail)
@@ -186,7 +187,7 @@ class TestAuthSubunit {
         val pcs = PlayerCreationSubunit(db)
         val auth = AuthSubunit(accountSubunit, pcs, manager)
 
-        auth.register("helloworld", "kotlinktor")
+        auth.register("helloworld", "kotlinktor", PBCreateAvatarRequest.dummy())
         val session = auth.login("helloworld", "kotlinktor")
         assertTrue(((session as Outcome.Ok).value is LoginResult.Success))
     }

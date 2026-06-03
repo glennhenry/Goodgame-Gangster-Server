@@ -8,5 +8,5 @@ class SfFanchant(
     val reqId: Int,
     val body: String
 ) : Fanchant {
-    override fun toString(): String = "SfMessage(type=$type, action=$action, reqId=$reqId, body=$body)"
+    override fun toString(): String = "SfFanchant(type=$type, action=$action, reqId=$reqId, body=$body)"
 }

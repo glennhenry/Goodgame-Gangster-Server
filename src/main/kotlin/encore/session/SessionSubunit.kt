@@ -59,7 +59,7 @@ class SessionSubunit(
     fun create(userId: String, validFor: Duration = 1.hours, lifetime: Duration = 6.hours): UserSession {
         val now = timeSource.now()
 
-        val token = if (userId == Globals.ADMIN_PLAYER_ID) {
+        val token = if (userId == Globals.ADMIN_PLAYER_ID.toString()) {
             Globals.ADMIN_TOKEN
         } else {
             Ids.uuid()

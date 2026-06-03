@@ -14,6 +14,7 @@ import encore.utils.types.Outcome
 import encore.utils.types.fold
 import encore.venue.Venue
 import game.Globals
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 import kotlin.io.encoding.Base64
 
 /**
@@ -40,9 +41,9 @@ class AuthSubunit(
      * - [Outcome.Fail] if there is an internal repository error.
      * - Otherwise [Outcome.Ok] with [UserSession].
      */
-    suspend fun register(username: String, password: String): Outcome<UserSession> {
+    suspend fun register(username: String, password: String, avatar: PBCreateAvatarRequest): Outcome<UserSession> {
         try {
-            val playerId = creationSubunit.createPlayer(username, password)
+            val playerId = creationSubunit.createPlayer(username, password, avatar = avatar)
             Fancam.trace(Tags.Auth) { "Registered '$username' successfully" }
             val session = sessionSubunit.create(playerId)
             return Outcome.Ok(session)
@@ -103,7 +104,7 @@ class AuthSubunit(
      */
     fun loginAsAdmin(): UserSession? {
         if (!Venue.encore.adminEnabled) return null
-        return sessionSubunit.create(Globals.ADMIN_PLAYER_ID)
+        return sessionSubunit.create(Globals.ADMIN_PLAYER_ID.toString())
     }
 
     private fun verifyPassword(password: String, hashed: String): Boolean {

@@ -30,7 +30,7 @@ class MafiaEnXmlSource : GameDataSource {
         val zip = ZipFile(file)
         val entry = zip.getEntry("Mafia_en.xml") ?: error("Mafia_en.xml not found in $path")
 
-        GZIPInputStream(zip.getInputStream(entry)).use {
+        zip.getInputStream(entry).use {
             return it.readAllBytes()
         }
     }
