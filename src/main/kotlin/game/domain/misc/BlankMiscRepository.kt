@@ -1,38 +1,39 @@
 package game.domain.misc
 
+import encore.datastore.collection.PlayerId
 import game.domain.model.protobuf.common.PBPlayerProfile
 import game.domain.model.user.MafiaUserData
 import game.domain.model.user.PlayerInfo
 
 class BlankMiscRepository: MiscRepository {
-    override suspend fun getProfile(playerId: Long): Result<PBPlayerProfile> {
+    override suspend fun getProfile(playerId: PlayerId): Result<PBPlayerProfile> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updateProfile(
-        playerId: Long,
+        playerId: PlayerId,
         profile: PBPlayerProfile
     ): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getPlayerInfo(playerId: Long): Result<PlayerInfo> {
+    override suspend fun getPlayerInfo(playerId: PlayerId): Result<PlayerInfo> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updatePlayerInfo(
-        playerId: Long,
+        playerId: PlayerId,
         playerInfo: PlayerInfo
     ): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getMafiaUserData(playerId: Long): Result<MafiaUserData> {
+    override suspend fun getMafiaUserData(playerId: PlayerId): Result<MafiaUserData> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updateMafiaUserData(
-        playerId: Long,
+        playerId: PlayerId,
         mafiaUserData: MafiaUserData
     ): Result<Unit> {
         TODO("Not yet implemented")

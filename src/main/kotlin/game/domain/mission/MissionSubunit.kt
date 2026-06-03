@@ -23,8 +23,8 @@ class MissionSubunit(private val missionRepository: MissionRepository): Subunit<
     override suspend fun debut(scope: PlayerScope): Result<Unit> {
         return runCatching {
             this.playerId = scope.playerId.toLong()
-            this.missions.addAll(missionRepository.getMissions(playerId).getOrThrow())
-            this.missionViewResponse = missionRepository.getMissionViewResponse(playerId).getOrThrow()
+            this.missions.addAll(missionRepository.getMissions(playerId.toString()).getOrThrow())
+            this.missionViewResponse = missionRepository.getMissionViewResponse(playerId.toString()).getOrThrow()
         }
     }
 

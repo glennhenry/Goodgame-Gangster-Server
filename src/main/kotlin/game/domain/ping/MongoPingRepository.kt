@@ -3,6 +3,7 @@ package game.domain.ping
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.coroutine.MongoCollection
+import encore.datastore.collection.PlayerId
 import encore.datastore.collection.PlayerObjects
 import encore.datastore.runMongoCatching
 import game.domain.model.protobuf.common.PBPlayerStatus
@@ -11,7 +12,7 @@ import game.domain.model.user.MafiaProgressData
 import kotlinx.coroutines.flow.firstOrNull
 
 class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>): PingRepository {
-    override suspend fun getMissionProgress(playerId: Long): Result<MafiaProgressData> {
+    override suspend fun getMissionProgress(playerId: PlayerId): Result<MafiaProgressData> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -22,7 +23,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updateMissionProgress(
-        playerId: Long,
+        playerId: PlayerId,
         progress: MafiaProgressData
     ): Result<Unit> {
         return runMongoCatching {
@@ -43,7 +44,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun getPoliceData(playerId: Long): Result<MafiaPoliceData> {
+    override suspend fun getPoliceData(playerId: PlayerId): Result<MafiaPoliceData> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -54,7 +55,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updatePoliceData(
-        playerId: Long,
+        playerId: PlayerId,
         policeData: MafiaPoliceData
     ): Result<Unit> {
         return runMongoCatching {
@@ -75,7 +76,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun getNextDuelTime(playerId: Long): Result<Long> {
+    override suspend fun getNextDuelTime(playerId: PlayerId): Result<Long> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -85,7 +86,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun updateNextDuelTime(playerId: Long, time: Long): Result<Unit> {
+    override suspend fun updateNextDuelTime(playerId: PlayerId, time: Long): Result<Unit> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             val update = Updates.set("nextDuel", time)
@@ -104,7 +105,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun getPlayerStatus(playerId: Long): Result<PBPlayerStatus> {
+    override suspend fun getPlayerStatus(playerId: PlayerId): Result<PBPlayerStatus> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -115,7 +116,7 @@ class MongoPingRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updatePlayerStatus(
-        playerId: Long,
+        playerId: PlayerId,
         status: PBPlayerStatus
     ): Result<Unit> {
         return runMongoCatching {

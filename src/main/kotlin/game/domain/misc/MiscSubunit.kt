@@ -24,9 +24,9 @@ class MiscSubunit(private val miscRepository: MiscRepository): Subunit<PlayerSco
     override suspend fun debut(scope: PlayerScope): Result<Unit> {
         return runCatching {
             this.playerId = scope.playerId.toLong()
-            this.profile = miscRepository.getProfile(playerId).getOrThrow()
-            this.playerInfo = miscRepository.getPlayerInfo(playerId).getOrThrow()
-            this.mafiaUserData = miscRepository.getMafiaUserData(playerId).getOrThrow()
+            this.profile = miscRepository.getProfile(playerId.toString()).getOrThrow()
+            this.playerInfo = miscRepository.getPlayerInfo(playerId.toString()).getOrThrow()
+            this.mafiaUserData = miscRepository.getMafiaUserData(playerId.toString()).getOrThrow()
         }
     }
 

@@ -3,6 +3,7 @@ package game.domain.misc
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.coroutine.MongoCollection
+import encore.datastore.collection.PlayerId
 import game.domain.model.protobuf.common.PBPlayerProfile
 import game.domain.model.user.MafiaUserData
 import game.domain.model.user.PlayerInfo
@@ -11,7 +12,7 @@ import encore.datastore.runMongoCatching
 import kotlinx.coroutines.flow.firstOrNull
 
 class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>) : MiscRepository {
-    override suspend fun getProfile(playerId: Long): Result<PBPlayerProfile> {
+    override suspend fun getProfile(playerId: PlayerId): Result<PBPlayerProfile> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -22,7 +23,7 @@ class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updateProfile(
-        playerId: Long,
+        playerId: PlayerId,
         profile: PBPlayerProfile
     ): Result<Unit> {
         return runMongoCatching {
@@ -43,7 +44,7 @@ class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun getPlayerInfo(playerId: Long): Result<PlayerInfo> {
+    override suspend fun getPlayerInfo(playerId: PlayerId): Result<PlayerInfo> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -54,7 +55,7 @@ class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updatePlayerInfo(
-        playerId: Long,
+        playerId: PlayerId,
         playerInfo: PlayerInfo
     ): Result<Unit> {
         return runMongoCatching {
@@ -75,7 +76,7 @@ class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>
         }
     }
 
-    override suspend fun getMafiaUserData(playerId: Long): Result<MafiaUserData> {
+    override suspend fun getMafiaUserData(playerId: PlayerId): Result<MafiaUserData> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             collection
@@ -86,7 +87,7 @@ class MongoMiscRepository(private val collection: MongoCollection<PlayerObjects>
     }
 
     override suspend fun updateMafiaUserData(
-        playerId: Long,
+        playerId: PlayerId,
         mafiaUserData: MafiaUserData
     ): Result<Unit> {
         return runMongoCatching {

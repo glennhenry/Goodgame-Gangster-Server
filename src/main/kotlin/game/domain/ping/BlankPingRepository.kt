@@ -1,46 +1,50 @@
 package game.domain.ping
 
+import encore.datastore.collection.PlayerId
 import game.domain.model.protobuf.common.PBPlayerStatus
 import game.domain.model.user.MafiaPoliceData
 import game.domain.model.user.MafiaProgressData
 
 class BlankPingRepository: PingRepository {
-    override suspend fun getMissionProgress(playerId: Long): Result<MafiaProgressData> {
+    override suspend fun getMissionProgress(playerId: PlayerId): Result<MafiaProgressData> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updateMissionProgress(
-        playerId: Long,
+        playerId: PlayerId,
         progress: MafiaProgressData
     ): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getPoliceData(playerId: Long): Result<MafiaPoliceData> {
+    override suspend fun getPoliceData(playerId: PlayerId): Result<MafiaPoliceData> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updatePoliceData(
-        playerId: Long,
+        playerId: PlayerId,
         policeData: MafiaPoliceData
     ): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getNextDuelTime(playerId: Long): Result<Long> {
+    override suspend fun getNextDuelTime(playerId: PlayerId): Result<Long> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun updateNextDuelTime(playerId: Long, time: Long): Result<Unit> {
+    override suspend fun updateNextDuelTime(
+        playerId: PlayerId,
+        time: Long
+    ): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getPlayerStatus(playerId: Long): Result<PBPlayerStatus> {
+    override suspend fun getPlayerStatus(playerId: PlayerId): Result<PBPlayerStatus> {
         TODO("Not yet implemented")
     }
 
     override suspend fun updatePlayerStatus(
-        playerId: Long,
+        playerId: PlayerId,
         status: PBPlayerStatus
     ): Result<Unit> {
         TODO("Not yet implemented")

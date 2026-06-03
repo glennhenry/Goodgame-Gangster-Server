@@ -28,7 +28,7 @@ class PingSubunit(private val pingRepository: PingRepository) : Subunit<PlayerSc
     fun getPlayerStatus() = playerStatus
 
     suspend fun updatePlayerStatus(status: PBPlayerStatus) {
-        val result = pingRepository.updatePlayerStatus(playerId, status)
+        val result = pingRepository.updatePlayerStatus(playerId.toString(), status)
         result.onFailure {
             Fancam.error { "Error on updatePlayerStatus: ${it.message}" }
         }
@@ -39,7 +39,7 @@ class PingSubunit(private val pingRepository: PingRepository) : Subunit<PlayerSc
 
     suspend fun updateMissionProgress(updateAction: suspend (MafiaProgressData) -> MafiaProgressData) {
         val update = updateAction(missionProgress)
-        val result = pingRepository.updateMissionProgress(playerId, update)
+        val result = pingRepository.updateMissionProgress(playerId.toString(), update)
         result.onFailure {
             Fancam.error { "Error on updateMissionProgress: ${it.message}" }
         }
@@ -123,10 +123,10 @@ class PingSubunit(private val pingRepository: PingRepository) : Subunit<PlayerSc
     override suspend fun debut(scope: PlayerScope): Result<Unit> {
         return runCatching {
             this.playerId = scope.playerId.toLong()
-            this.missionProgress = pingRepository.getMissionProgress(playerId).getOrThrow()
-            this.policeData = pingRepository.getPoliceData(playerId).getOrThrow()
-            this.nextDuelTime = pingRepository.getNextDuelTime(playerId).getOrThrow()
-            this.playerStatus = pingRepository.getPlayerStatus(playerId).getOrThrow()
+            this.missionProgress = pingRepository.getMissionProgress(playerId.toString()).getOrThrow()
+            this.policeData = pingRepository.getPoliceData(playerId.toString()).getOrThrow()
+            this.nextDuelTime = pingRepository.getNextDuelTime(playerId.toString()).getOrThrow()
+            this.playerStatus = pingRepository.getPlayerStatus(playerId.toString()).getOrThrow()
         }
     }
 

@@ -3,14 +3,16 @@ package game.domain.mission
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.coroutine.MongoCollection
+import encore.datastore.collection.PlayerId
 import game.domain.model.protobuf.common.PBMission
 import game.domain.model.protobuf.mission.PBMissionViewResponse
 import encore.datastore.collection.PlayerObjects
 import encore.datastore.runMongoCatching
+import encore.fancam.Fancam
 import kotlinx.coroutines.flow.firstOrNull
 
 class MongoMissionRepository(private val data: MongoCollection<PlayerObjects>): MissionRepository {
-    override suspend fun getMissionViewResponse(playerId: Long): Result<PBMissionViewResponse> {
+    override suspend fun getMissionViewResponse(playerId: PlayerId): Result<PBMissionViewResponse> {
         return runMongoCatching {
             val filter = Filters.eq("playerId", playerId)
             data.find(filter)
@@ -20,7 +22,7 @@ class MongoMissionRepository(private val data: MongoCollection<PlayerObjects>): 
     }
 
     override suspend fun updateMissionViewResponse(
-        playerId: Long,
+        playerId: PlayerId,
         viewResponse: PBMissionViewResponse
     ): Result<Unit> {
         return runMongoCatching {
@@ -41,18 +43,22 @@ class MongoMissionRepository(private val data: MongoCollection<PlayerObjects>): 
         }
     }
 
-    override suspend fun getMissions(playerId: Long): Result<List<PBMission>> {
+    override suspend fun getMissions(playerId: PlayerId): Result<List<PBMission>> {
         return runMongoCatching {
-            val filter = Filters.eq("playerId", playerId)
-            data.find(filter)
-                .firstOrNull()
+            val filter = Filters.eq("playerId", playerId.toString())
+
+
+
+                val x =data.find(filter)
+
+                x.firstOrNull()
                 ?.missions
                 ?.missions
         }
     }
 
     override suspend fun updateMissions(
-        playerId: Long,
+        playerId: PlayerId,
         missions: List<PBMission>
     ): Result<Unit> {
         return runMongoCatching {
