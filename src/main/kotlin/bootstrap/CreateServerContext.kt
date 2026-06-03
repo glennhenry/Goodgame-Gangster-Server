@@ -22,6 +22,7 @@ import encore.time.TimeCenter
 import encore.venue.Venue
 import encore.websocket.WebSocketManager
 import game.RealContextFactory
+import game.domain.fight.FightSubunit
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -59,13 +60,15 @@ suspend fun createServerContext(
     val sessionSubunit = SessionSubunit(appScope, TimeCenter.source)
     val playerCreationSubunit = PlayerCreationSubunit(dataStore)
     val authSubunit = AuthSubunit(accountSubunit, playerCreationSubunit, sessionSubunit)
+    val fightSubunit = FightSubunit()
 
     val subunits = ServerSubunits(
         account = accountSubunit,
         presence = playerPresenceSubunit,
         auth = authSubunit,
         session = sessionSubunit,
-        creation = playerCreationSubunit
+        creation = playerCreationSubunit,
+        fight = fightSubunit
     )
 
     // debut all subunits
