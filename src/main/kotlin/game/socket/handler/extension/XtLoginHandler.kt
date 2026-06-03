@@ -80,6 +80,7 @@ class XtLoginHandler(private val serverContext: ServerContext) : FanchantHandler
             is LoginResult.Success -> {
                 val playerId = loginResult.session.userId
                 // Login success, mark as online
+                connection.updateIdentity(playerId, req.name)
                 serverContext.subunits.presence.markOnline(playerId)
                 serverContext.contextRegistry.createContext(playerId, connection)
                 return Pair(APPROVED, playerId.toLong())

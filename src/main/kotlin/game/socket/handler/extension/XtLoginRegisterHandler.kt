@@ -58,7 +58,7 @@ class XtLoginRegisterHandler(private val serverContext: ServerContext) : Fanchan
                     password = request.pw,
                     avatar = connection.getAndClearAvatar()
                 )
-                connection.updatePlayerId(playerId)
+                connection.updateIdentity(playerId, request.username)
 
                 // mark as online
                 serverContext.subunits.presence.markOnline(playerId)
