@@ -24,6 +24,8 @@ import game.definition.MafiaEnXmlLoader
 import game.definition.MafiaEnXmlSource
 import game.routes.ApiRoutes
 import game.routes.fileRoutes
+import game.socket.messaging.sf.SfFanchantGuide
+import game.socket.messaging.xt.XtFanchantGuide
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -191,7 +193,8 @@ fun GameStageInitContext.lifecycleHooks() {
 fun GameStageInitContext.fanchantGuides() {
     // register fanchant guides...
 
-    // guide()
+    guide(SfFanchantGuide())
+    guide(XtFanchantGuide())
 }
 
 fun GameStageInitContext.handlers(serverContext: ServerContext) {
