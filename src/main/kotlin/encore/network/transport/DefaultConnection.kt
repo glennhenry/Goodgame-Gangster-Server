@@ -8,10 +8,12 @@ import encore.fancam.Tags
 import encore.fancam.events.Level
 import encore.utils.hexString
 import encore.utils.safeAsciiString
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 import io.ktor.utils.io.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
+import java.io.ByteArrayOutputStream
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -28,6 +30,20 @@ class DefaultConnection(
 ) : Connection {
     override val identity: ConnectionIdentity = ConnectionIdentity(remoteAddress = remoteAddress)
 
+    private var temporaryAvatarData: PBCreateAvatarRequest? = null
+
+    override fun saveAvatarTemporarily(request: PBCreateAvatarRequest) {
+        temporaryAvatarData = request
+    }
+
+    override fun getAndClearAvatar(): PBCreateAvatarRequest {
+        val data = checkNotNull(temporaryAvatarData) { "temporaryAvatarData was null" }
+        temporaryAvatarData = null
+        return data.copy()
+    }
+
+    private val accumulator = ByteArrayOutputStream()
+
     /**
      * Suspends until data becomes available on the input channel,
      * then reads it into a buffer.
@@ -38,9 +54,34 @@ class DefaultConnection(
      */
     override suspend fun read(): Pair<Int, ByteArray> {
         val buffer = ByteArray(4096)
-        val bytesRead = inputChannel.readAvailable(buffer, 0, buffer.size)
-        if (bytesRead <= 0) return -1 to byteArrayOf()
-        return bytesRead to buffer.copyOfRange(0, bytesRead)
+        while (true) {
+            // First check if we already have a complete message buffered
+            val existing = extractMessageIfAvailable()
+            if (existing != null) {
+                return existing.size to existing
+            }
+
+            val bytesRead = inputChannel.readAvailable(buffer, 0, buffer.size)
+            if (bytesRead <= 0) return -1 to byteArrayOf()
+
+            accumulator.write(buffer, 0, bytesRead)
+        }
+    }
+
+    private fun extractMessageIfAvailable(): ByteArray? {
+        val bytes = accumulator.toByteArray()
+
+        val terminatorIndex = bytes.indexOf(0)
+        if (terminatorIndex == -1) return null
+
+        val message = bytes.copyOfRange(0, terminatorIndex)
+
+        accumulator.reset()
+        if (terminatorIndex + 1 < bytes.size) {
+            accumulator.write(bytes, terminatorIndex + 1, bytes.size - (terminatorIndex + 1))
+        }
+
+        return message
     }
 
     /**

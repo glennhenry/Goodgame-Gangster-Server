@@ -1,6 +1,7 @@
 package encore.network.transport
 
 import encore.datastore.collection.PlayerId
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -78,4 +79,7 @@ interface Connection {
      * for logging and debugging purpose.
      */
     override fun toString(): String
+
+    fun saveAvatarTemporarily(request: PBCreateAvatarRequest)
+    fun getAndClearAvatar(): PBCreateAvatarRequest
 }

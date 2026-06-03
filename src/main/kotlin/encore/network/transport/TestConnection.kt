@@ -1,6 +1,7 @@
 package encore.network.transport
 
 import encore.datastore.collection.PlayerId
+import game.domain.model.protobuf.avatar.PBCreateAvatarRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -36,6 +37,13 @@ class TestConnection(
 ) : Connection {
     private val incoming = Channel<ByteArray>(Channel.UNLIMITED)
     private val writtenBytes = mutableListOf<ByteArray>()
+    override fun saveAvatarTemporarily(request: PBCreateAvatarRequest) {
+
+    }
+
+    override fun getAndClearAvatar(): PBCreateAvatarRequest {
+        TODO()
+    }
 
     /**
      * Enqueue a raw [ByteArray] to be returned by [Connection.read].
