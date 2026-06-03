@@ -1,10 +1,14 @@
 # Goodgame Gangster Server
 
-<img src="progress.png" alt="gameplay image" width=600/>
+<img src="progress1.png" alt="gameplay image" width=400/>
+
+<img src="progress2.png" alt="gameplay image" width=400/>
 
 Server emulator for Goodgame Gangster.
 
-*This project tries to reconstruct the game server-side behavior. Client files and assets are not included. This project is not official and is not associated with the original creators.*
+This project is intentionally not finished and is already abandoned. This repository exist only for archive purpose.
+
+_This project tries to reconstruct the game server-side behavior. Client files and assets are not included. This project is not official and is not associated with the original creators._
 
 Made with [Encore](https://github.com/glennhenry/Encore).
 
@@ -17,6 +21,7 @@ Try emptying this file (backup your data if needed) if you want to force log out
 Known quirk: For the first time after registering, game will look broken (e.g., background is the alley picture or profile is blank). If this happens, try closing and reopening the game. The game likely need to initialize local data (the sol object) and refreshing forces it to load it.
 
 Notable client-side edit:
+
 - MafiaMissionData.show() was edited such that the MafiaModel.userData.profileData.city is defaulted to City.NewYork when it is null. This value is somehow always null
 - MafiaActionPanel.show() was edited such that the reference of MafiaModel.userData.profileData.characterClass is null checked first (avoiding flash error)
 
@@ -27,17 +32,17 @@ The game barely works. Basic server protocol is figured (see `docs/src/content/d
 What is not working:
 
 - Items in shop and gears aren't correct.
-    - Gotta use the correct ID for item (see `GameReference/GameDefinition` and `ItemIds` or the original `Mafia_en.xml`)
-    - Items table isn't made yet (i.e., the starter gears, the shops catalog which dynamically based on player's level, etc)
-    - Items price table isn't made too.
+  - Gotta use the correct ID for item (see `GameReference/GameDefinition` and `ItemIds` or the original `Mafia_en.xml`)
+  - Items table isn't made yet (i.e., the starter gears, the shops catalog which dynamically based on player's level, etc)
+  - Items price table isn't made too.
 - Mission table needs to be made too (i.e., also apply xp and cash scaling)
 - Duel doesn't find anyone because there isn't anyone. This apply to ranking search too.
-    - Need to generate bots player for ranking and duel entry
+  - Need to generate bots player for ranking and duel entry
 - The duel is server-sided, which means the server controls the duel.
-    - More specifically, client request fight, server simulates the fight in server and return the winner and the list of turns.
-    - This means it's going to be hard to simulate fight based on the original.
-    - Attributes, combat stats, and fight are already simulated now, but the accuracy isn't measured.
-    - It will be harder if we consider that unique mechanism where fight goes very long and each player goes on rage mode.
+  - More specifically, client request fight, server simulates the fight in server and return the winner and the list of turns.
+  - This means it's going to be hard to simulate fight based on the original.
+  - Attributes, combat stats, and fight are already simulated now, but the accuracy isn't measured.
+  - It will be harder if we consider that unique mechanism where fight goes very long and each player goes on rage mode.
 - Gangwars opponent db is server-sided, which means we won't be able to produce same opponent attributes from the original game.
 - There are no event as this needs to be started manually on server.
 - There are no quests as this needs to be created by server. The original quests db don't exist, but there are template of quests in `Mafia_en.xml` (also added to `GameReference/GameDefinition`). Other implication is that we can give player of any level task (in contrast, the original game never give us more task after some levels).
