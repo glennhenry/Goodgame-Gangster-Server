@@ -61,15 +61,12 @@ class XtLoginHandler(private val serverContext: ServerContext) : FanchantHandler
      * @return pair of status code with playerId if login success.
      */
     private suspend fun verifyUser(connection: Connection, req: LgnRequest): Pair<Int, Long?> {
-        // Case: username not found
-        val exists = serverContext.subunits.account.usernameExists(req.name)
-        if (exists.okOrNull() ?: true) {
+        val loginResult = serverContext.subunits.auth.login(req.name, req.pw).okOrNull() ?: run {
+            Fancam.warn { "Internal server error on LoginHandler" }
             return Pair(WRONG_CREDENTIALS_NAME, null)
         }
 
-        // Case: password wrong
-        val loginResult = serverContext.subunits.auth.login(req.name, req.pw).okOrNull()
-            ?: return Pair(WRONG_CREDENTIALS_NAME, null)
+        Fancam.debug { "(${req.name}, ${req.pw}) LOGIN RESULT ******************* is $loginResult" }
 
         // Case: player is banned
         // unimplemented
